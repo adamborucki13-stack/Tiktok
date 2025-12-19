@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Session Analysis</title>
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: #00ff88;
+  font-family: monospace;
+}
+.terminal {
+  padding: 20px;
+  white-space: pre-line;
+}
+.alert {
+  color: red;
+  font-weight: bold;
+  animation: blink 1s infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="terminal" id="term"></div>
+
+<script>
+const t = document.getElementById("term");
+
+function line(txt, delay = 450) {
+  return new Promise(r => setTimeout(() => {
+    t.textContent += txt + "\n";
+    r();
+  }, delay));
+}
+
+(async () => {
+  await line(">> Initializing secure session...");
+  await line(">> Establishing encrypted channel...");
+  await line(">> Connection accepted");
+  await line("");
+  await line(">> Collecting client & network data...");
+  await line("");
+
+  // ---- IP Z SERWERA (NETLIFY FUNCTION)
+  let ip = "N/A";
+  try {
+    const res = await fetch("/.netlify/functions/ip");
+    const data = await res.json();
+    ip = data.ip;
+  } catch {}
+
+  // ---- LEGALNE DANE Z PRZEGLĄDARKI
+  const info = {
+    ip: ip,
+    platform: navigator.platform,
+    userAgent: navigator.userAgent,
+    language: navigator.language,
+    languages: navigator.languages.join(", "),
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    screen: `${screen.width} x ${screen.height}`,
+    colorDepth: screen.colorDepth,
+    pixelRatio: window.devicePixelRatio,
+    cpu: navigator.hardwareConcurrency || "unknown",
+    memory: navigator.deviceMemory ? navigator.deviceMemory + " GB" : "unknown",
+    cookies: navigator.cookieEnabled ? "ENABLED" : "DISABLED",
+    darkMode: matchMedia("(prefers-color-scheme: dark)").matches ? "YES" : "NO",
+    referrer: document.referrer || "DIRECT",
+    sessionId: Math.random().toString(36).substr(2, 10).toUpperCase()
+  };
+
+  await line("IP ADDRESS ............ " + info.ip);
+  await line("PLATFORM .............. " + info.platform);
+  await line("BROWSER (UA) .......... " + info.userAgent);
+  await line("LANGUAGE .............. " + info.language);
+  await line("LANGUAGES ............. " + info.languages);
+  await line("TIMEZONE .............. " + info.timezone);
+  await line("SCREEN ................ " + info.screen);
+  await line("COLOR DEPTH ........... " + info.colorDepth);
+  await line("PIXEL RATIO ........... " + info.pixelRatio);
+  await line("CPU CORES ............. " + info.cpu);
+  await line("MEMORY ................ " + info.memory);
+  await line("COOKIES ............... " + info.cookies);
+  await line("DARK MODE ............. " + info.darkMode);
+  await line("REFERRER .............. " + info.referrer);
+  await line("SESSION ID ............ " + info.sessionId);
+
+  await line("");
+  const a = document.createElement("div");
+  a.className = "alert";
+  a.textContent = "SESSION ACTIVE • DATA VISIBLE ONLY TO THIS USER";
+  t.appendChild(a);
+})();
+</script>
+
+</body>
+</html>
